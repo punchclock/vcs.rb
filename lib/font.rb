@@ -62,8 +62,9 @@ module VCSRuby
 
         if key == 'Font'
           @@fonts[value] = font = IMFont.new(value)
-        else
-          font.send("#{key}=", value)
+        elsif font
+          # Only set fields that exist in the IMFont struct
+          font.send("#{key}=", value) if font.respond_to?("#{key}=")
         end
       end
     end
