@@ -25,7 +25,7 @@ module VCSRuby
       @config = ::YAML::load_file(default_config_file)
       @verbose = false
 
-      local_config_files = ['~/.vcs.rb.yml']
+      local_config_files = [File.expand_path('~/.vcs.rb.yml')]
       local_config_files.select{ |f| File.exist?(f) }.each do |local_config_file|
         local_config = YAML::load_file(local_config_file)
         @config = @config.deep_merge(local_config)
