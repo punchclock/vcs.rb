@@ -218,6 +218,7 @@ private
     def montage_thumbs
       file_path = File::join(@tempdir, 'montage.png')
       MiniMagick::Tool::Montage.new do |montage|
+        montage.font Configuration.instance.header_font.path if Configuration.instance.header_font.exists?
         montage.background Configuration.instance.contact_background
         @thumbnails.each do |thumbnail|
           montage << thumbnail.filename
