@@ -23,3 +23,17 @@ require_relative 'MPlayer/mplayer_audio_stream'
 require_relative 'MPlayer/mplayer_video_stream'
 require_relative 'MPlayer/mplayer_meta_info'
 require_relative 'MockCap/mock_capturer'
+
+module VCSRuby
+  def self.configure
+    yield Configuration.instance if block_given?
+  end
+
+  def self.configuration
+    Configuration.instance
+  end
+
+  def self.reset_configuration!
+    Configuration.send(:reset_instance)
+  end
+end

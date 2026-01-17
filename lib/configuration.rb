@@ -20,6 +20,12 @@ module VCSRuby
     attr_writer :verbose, :quiet, :capturer
     attr_accessor :config
 
+    class << self
+      def reset_instance
+        @singleton__instance__ = nil
+      end
+    end
+
     def initialize
       default_config_file = File.expand_path("defaults.yml", File.dirname(__FILE__))
       @config = ::YAML::load_file(default_config_file)
@@ -35,6 +41,47 @@ module VCSRuby
       @title_font     = Font.new @config['style']['title']['font'],     @config['style']['title']['size']
       @timestamp_font = Font.new @config['style']['timestamp']['font'], @config['style']['timestamp']['size']
       @signature_font = Font.new @config['style']['signature']['font'], @config['style']['signature']['size']
+    end
+
+    # Setter methods for Rails-style configuration
+    def header_font=(font)
+      @header_font = font
+      @config['style']['header']['font'] = font.name
+      @config['style']['header']['size'] = font.size
+    end
+
+    def title_font=(font)
+      @title_font = font
+      @config['style']['title']['font'] = font.name
+      @config['style']['title']['size'] = font.size
+    end
+
+    def timestamp_font=(font)
+      @timestamp_font = font
+      @config['style']['timestamp']['font'] = font.name
+      @config['style']['timestamp']['size'] = font.size
+    end
+
+    def signature_font=(font)
+      @signature_font = font
+      @config['style']['signature']['font'] = font.name
+      @config['style']['signature']['size'] = font.size
+    end
+
+    def columns=(value)
+      @config['main']['columns'] = value
+    end
+
+    def rows=(value)
+      @config['main']['rows'] = value
+    end
+
+    def padding=(value)
+      @config['main']['padding'] = value
+    end
+
+    def contact_background=(value)
+      @config['style']['contact']['background'] = value
     end
 
     def load_profile profile
