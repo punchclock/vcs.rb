@@ -34,6 +34,6 @@ module VCSRuby
   end
 
   def self.reset_configuration!
-    Configuration.send(:reset_instance)
+    Configuration.reset_instance
   end
 end

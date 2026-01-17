@@ -84,6 +84,74 @@ module VCSRuby
       @config['style']['contact']['background'] = value
     end
 
+    def quality=(value)
+      @config['main']['quality'] = value
+    end
+
+    def interval=(value)
+      @config['main']['interval'] = value
+    end
+
+    def header_background=(value)
+      @config['style']['header']['background'] = value
+    end
+
+    def header_color=(value)
+      @config['style']['header']['color'] = value
+    end
+
+    def title_background=(value)
+      @config['style']['title']['background'] = value
+    end
+
+    def title_color=(value)
+      @config['style']['title']['color'] = value
+    end
+
+    def highlight_background=(value)
+      @config['style']['highlight']['background'] = value
+    end
+
+    def timestamp_background=(value)
+      @config['style']['timestamp']['background'] = value
+    end
+
+    def timestamp_color=(value)
+      @config['style']['timestamp']['color'] = value
+    end
+
+    def signature_background=(value)
+      @config['style']['signature']['background'] = value
+    end
+
+    def signature_color=(value)
+      @config['style']['signature']['color'] = value
+    end
+
+    def blank_threshold=(value)
+      @config['lowlevel']['blank_threshold'] = value
+    end
+
+    def blank_evasion=(value)
+      @config['lowlevel']['blank_evasion'] = value
+    end
+
+    def blank_alternatives=(value)
+      @config['lowlevel']['blank_alternatives'] = value
+    end
+
+    def timestamp=(value)
+      @config['filter']['timestamp'] = value
+    end
+
+    def polaroid=(value)
+      @config['filter']['polaroid'] = value
+    end
+
+    def softshadow=(value)
+      @config['filter']['softshadow'] = value
+    end
+
     def load_profile profile
       profiles = [File.expand_path("#{profile}.yml", File.dirname(__FILE__)), File.expand_path("~/#{profile}.yml")]
       found = false
