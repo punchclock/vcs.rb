@@ -2,7 +2,7 @@
 # Configuration
 #
 
-require 'font'
+require_relative 'font'
 require 'singleton'
 
 class ::Hash

@@ -2,8 +2,8 @@
 # Mock Implementation for Tests
 #
 
-require 'capturer'
-require 'command'
+require_relative '../capturer'
+require_relative '../command'
 
 module VCSRuby
   class MockCapturer < Capturer
