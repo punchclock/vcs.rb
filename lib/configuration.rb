@@ -2,7 +2,7 @@
 # Configuration
 #
 
-require 'font'
+require_relative 'font'
 require 'singleton'
 
 class ::Hash
@@ -18,13 +18,20 @@ module VCSRuby
 
     attr_reader :header_font, :title_font, :timestamp_font, :signature_font
     attr_writer :verbose, :quiet, :capturer
+    attr_accessor :config
+
+    class << self
+      def reset_instance
+        @singleton__instance__ = nil
+      end
+    end
 
     def initialize
       default_config_file = File.expand_path("defaults.yml", File.dirname(__FILE__))
       @config = ::YAML::load_file(default_config_file)
       @verbose = false
 
-      local_config_files = ['~/.vcs.rb.yml']
+      local_config_files = [File.expand_path('~/.vcs.rb.yml')]
       local_config_files.select{ |f| File.exist?(f) }.each do |local_config_file|
         local_config = YAML::load_file(local_config_file)
         @config = @config.deep_merge(local_config)
@@ -34,6 +41,115 @@ module VCSRuby
       @title_font     = Font.new @config['style']['title']['font'],     @config['style']['title']['size']
       @timestamp_font = Font.new @config['style']['timestamp']['font'], @config['style']['timestamp']['size']
       @signature_font = Font.new @config['style']['signature']['font'], @config['style']['signature']['size']
+    end
+
+    # Setter methods for Rails-style configuration
+    def header_font=(font)
+      @header_font = font
+      @config['style']['header']['font'] = font.name
+      @config['style']['header']['size'] = font.size
+    end
+
+    def title_font=(font)
+      @title_font = font
+      @config['style']['title']['font'] = font.name
+      @config['style']['title']['size'] = font.size
+    end
+
+    def timestamp_font=(font)
+      @timestamp_font = font
+      @config['style']['timestamp']['font'] = font.name
+      @config['style']['timestamp']['size'] = font.size
+    end
+
+    def signature_font=(font)
+      @signature_font = font
+      @config['style']['signature']['font'] = font.name
+      @config['style']['signature']['size'] = font.size
+    end
+
+    def columns=(value)
+      @config['main']['columns'] = value
+    end
+
+    def rows=(value)
+      @config['main']['rows'] = value
+    end
+
+    def padding=(value)
+      @config['main']['padding'] = value
+    end
+
+    def contact_background=(value)
+      @config['style']['contact']['background'] = value
+    end
+
+    def quality=(value)
+      @config['main']['quality'] = value
+    end
+
+    def interval=(value)
+      @config['main']['interval'] = value
+    end
+
+    def header_background=(value)
+      @config['style']['header']['background'] = value
+    end
+
+    def header_color=(value)
+      @config['style']['header']['color'] = value
+    end
+
+    def title_background=(value)
+      @config['style']['title']['background'] = value
+    end
+
+    def title_color=(value)
+      @config['style']['title']['color'] = value
+    end
+
+    def highlight_background=(value)
+      @config['style']['highlight']['background'] = value
+    end
+
+    def timestamp_background=(value)
+      @config['style']['timestamp']['background'] = value
+    end
+
+    def timestamp_color=(value)
+      @config['style']['timestamp']['color'] = value
+    end
+
+    def signature_background=(value)
+      @config['style']['signature']['background'] = value
+    end
+
+    def signature_color=(value)
+      @config['style']['signature']['color'] = value
+    end
+
+    def blank_threshold=(value)
+      @config['lowlevel']['blank_threshold'] = value
+    end
+
+    def blank_evasion=(value)
+      @config['lowlevel']['blank_evasion'] = value
+    end
+
+    def blank_alternatives=(value)
+      @config['lowlevel']['blank_alternatives'] = value
+    end
+
+    def timestamp=(value)
+      @config['filter']['timestamp'] = value
+    end
+
+    def polaroid=(value)
+      @config['filter']['polaroid'] = value
+    end
+
+    def softshadow=(value)
+      @config['filter']['softshadow'] = value
     end
 
     def load_profile profile

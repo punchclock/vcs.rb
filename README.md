@@ -50,6 +50,37 @@ You will only need the CaptureSheet class from the VCSRuby Module. All other cla
 
 The library uses MiniMagick to use ImageMagick and we use directly libav, ffmpeg or mplayer whatever you have on your System.
 
+## Configuration
+
+### Code-Based Configuration (Recommended)
+
+```ruby
+VCSRuby.configure do |c|
+  c.columns = 7
+  c.rows = 4
+  c.header_font = VCSRuby::Font.new('DejaVu-Sans', 14)
+  c.title_font = VCSRuby::Font.new('DejaVu-Sans', 33)
+  c.timestamp_font = VCSRuby::Font.new('DejaVu-Sans', 14)
+  c.signature_font = VCSRuby::Font.new('DejaVu-Sans', 11)
+  c.contact_background = 'White'
+  c.padding = 2
+end
+```
+
+### YAML Configuration (Backwards Compatible)
+
+Create `~/.vcs.rb.yml` with configuration options. Code configuration supersedes YAML.
+
+### Per-Instance Overrides
+
+```ruby
+video = VCSRuby::Video.new('/path/to/video.mp4')
+contact_sheet = video.contact_sheet
+contact_sheet.columns = 4  # Override for this instance
+contact_sheet.rows = 5
+contact_sheet.build
+```
+
 ### Capturer
 
 To extract the images from the videos you can select your preferred capturer. Currently there are the following 3 options:

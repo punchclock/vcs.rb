@@ -8,7 +8,7 @@ require 'yaml'
 
 module VCSRuby
   class ContactSheet
-    attr_accessor :signature, :title, :highlight
+    attr_accessor :signature, :title, :highlight, :with_header, :out_path
     attr_accessor :softshadow, :timestamp, :polaroid
     attr_reader :thumbnail_width, :thumbnail_height, :aspect_ratio, :format
     attr_reader :length, :from, :to
@@ -59,7 +59,7 @@ module VCSRuby
     def filename
       "#{@out_filename}#{@format}"
     end
-    
+
     def format= format
       @format = ".#{format.to_s}"
     end
@@ -101,14 +101,14 @@ module VCSRuby
       @thumbnail_width = (height.to_f / @thumbnail_height * thumbnail_width).to_i
       @thumbnail_height = height
     end
-    
+
     def aspect_ratio= aspect_ratio
       @thumbnail_width = (@thumbnail_height * aspect_ratio).to_i
       @aspect_ratio = aspect_ratio
     end
-    
+
     def from= time
-      if (TimeIndex.new(0) < time) && (time < to) && (time < @length)
+      if (TimeIndex.new(0) <= time) && (time < to) && (time < @length)
         @from = time
       else
         raise "Invalid From Time"
@@ -116,7 +116,7 @@ module VCSRuby
     end
 
     def to= time
-      if (TimeIndex.new(0) < time) && (from < time) && (time < @length)
+      if (TimeIndex.new(0) < time) && (from < time) && (time <= @length)
         @to = time
       else
         raise "Invalid To Time"
@@ -204,9 +204,9 @@ private
     def detect_dimensions
       @thumbnail_width = @video.video.width
       @thumbnail_height = @video.video.height
-      
+
       @aspect_ratio = @video.video.aspect_ratio
-      
+
       if @aspect_ratio == 0 || @aspect_ratio == nil
         @aspect_ratio = Rational(@video.video.width, @video.video.height)
       else
@@ -218,6 +218,7 @@ private
     def montage_thumbs
       file_path = File::join(@tempdir, 'montage.png')
       MiniMagick::Tool::Montage.new do |montage|
+        montage.font Configuration.instance.header_font.path if Configuration.instance.header_font.exists?
         montage.background Configuration.instance.contact_background
         @thumbnails.each do |thumbnail|
           montage << thumbnail.filename
@@ -252,6 +253,54 @@ private
         convert << file_path
       end
       file_path
+    end
+
+    def create_header montage
+      file_path = File::join(@tempdir, 'header.png')
+      header_height = Configuration.instance.header_font.line_height * 3
+      MiniMagick::Tool::Convert.new do |convert|
+        convert.stack do |a|
+          a.size "#{montage.width - 18}x1"
+          a.xc Configuration.instance.header_background
+          a.size.+
+          if Configuration.instance.header_font.exists?
+            a.font Configuration.instance.header_font.path
+          end
+          a.pointsize Configuration.instance.header_font.size
+          a.background Configuration.instance.header_background
+          a.fill Configuration.instance.header_color
+          a.stack do |b|
+            b.gravity 'West'
+            b.stack do |c|
+              c << 'label:Filename: '
+              if Configuration.instance.header_font.exists?
+                c.font  Configuration.instance.header_font.path
+              end
+              c << 'label:' + File.basename(@video.full_path)
+              c.append.+
+            end
+            if Configuration.instance.header_font.exists?
+              b.font Configuration.instance.header_font.path
+            end
+            b << "label:File size: #{Tools.to_human_size(File.size(@video.full_path))}"
+            b << "label:Length: #{@length.to_timestamp}"
+            b.append
+            b.crop "#{montage.width}x#{header_height}+0+0"
+          end
+          a.append
+          a.stack do |b|
+            b.size "#{montage.width}x#{header_height}"
+            b.gravity 'NorthEast'
+            b.fill Configuration.instance.header_color
+            b.annotate '+0-1'
+            b << "Dimensions: #{@video.video.width}x#{@video.video.height}\nFormat: #{@video.video.codec(true)} / #{@video.audio ? @video.audio.codec(true) : 'no audio'}\nFPS: #{"%.02f" % @video.video.frame_rate.to_f}"
+          end
+          a.bordercolor Configuration.instance.header_background
+          a.border 9
+        end
+        convert << file_path
+      end
+      return file_path
     end
 
     def create_title montage
@@ -307,55 +356,22 @@ private
 
     def add_header_and_footer montage
       file_path = File::join(@tempdir, filename)
-      header_height = Configuration.instance.header_font.line_height * 3
-      signature_height = Configuration.instance.signature_font.line_height + 8
       MiniMagick::Tool::Convert.new do |convert|
-        convert.stack do |a|
-          a.size "#{montage.width - 18}x1"
-          a.xc Configuration.instance.header_background
-          a.size.+
-          if Configuration.instance.header_font.exists?
-            a.font Configuration.instance.header_font.path
-          end
-          a.pointsize Configuration.instance.header_font.size
-          a.background Configuration.instance.header_background
-          a.fill Configuration.instance.header_color
-          a.stack do |b|
-            b.gravity 'West'
-            b.stack do |c|
-              c.label 'Filename: '
-              if Configuration.instance.header_font.exists?
-                c.font  Configuration.instance.header_font.path
-              end
-              c.label File.basename(@video.full_path)
-              c.append.+
-            end
-            if Configuration.instance.header_font.exists?
-              b.font Configuration.instance.header_font.path
-            end
-            b.label "File size: #{Tools.to_human_size(File.size(@video.full_path))}"
-            b.label "Length: #{@length.to_timestamp}"
-            b.append
-            b.crop "#{montage.width}x#{header_height}+0+0"
-          end
-          a.append
-          a.stack do |b|
-            b.size "#{montage.width}x#{header_height}"
-            b.gravity 'NorthEast'
-            b.fill Configuration.instance.header_color
-            b.annotate '+0-1'
-            b << "Dimensions: #{@video.video.width}x#{@video.video.height}\nFormat: #{@video.video.codec(true)} / #{@video.audio ? @video.audio.codec(true) : 'no audio'}\nFPS: #{"%.02f" % @video.video.frame_rate.to_f}"
-          end
-          a.bordercolor Configuration.instance.header_background
-          a.border 9
-        end
+        convert << create_header(montage) if @with_header
         convert << create_title(montage) if @title
         convert << create_highlight(montage) if @highlight
         convert << montage.path
         convert.append
         if @signature && @signature.length > 0
+          # new line
+          word_num = (montage.width / (Configuration.instance.signature_font.line_width * 2)).to_i
+          chunk = @signature.scan(/.{1,#{word_num}}/)
+          line_num = 1 + chunk.size
+          @signature = chunk.join('\n')
+
+          signature_height = Configuration.instance.signature_font.line_height + 8
           convert.stack do |a|
-            a.size "#{montage.width}x#{signature_height}"
+            a.size "#{montage.width}x#{signature_height * line_num}"
             a.gravity 'Center'
             a.xc Configuration.instance.signature_background
             if Configuration.instance.signature_font.exists?

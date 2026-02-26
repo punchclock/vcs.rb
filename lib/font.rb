@@ -9,7 +9,7 @@ module VCSRuby
   IMFont = Struct.new(:name, :family, :style, :stretch, :weight, :glyphs)
 
   class Font
-    attr_reader :name, :path, :size
+    attr_accessor :name, :path, :size
 
     @@fonts = {}
 
@@ -62,8 +62,9 @@ module VCSRuby
 
         if key == 'Font'
           @@fonts[value] = font = IMFont.new(value)
-        else
-          font.send("#{key}=", value)
+        elsif font
+          # Only set fields that exist in the IMFont struct
+          font.send("#{key}=", value) if font.respond_to?("#{key}=")
         end
       end
     end
@@ -74,6 +75,16 @@ module VCSRuby
         convert.pointsize size
         convert << 'label:F'
         convert.format '%h'
+        convert << 'info:'
+      end.to_i
+    end
+
+    def line_width
+      MiniMagick::Tool::Convert.new do |convert|
+        convert.font path if exists?
+        convert.pointsize size
+        convert << 'label:F'
+        convert.format '%w'
         convert << 'info:'
       end.to_i
     end
